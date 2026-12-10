@@ -72,7 +72,7 @@ export class Renderer {
 
   makeStars() {
     const rng = mulberry32(1337);
-    const n = this.quality === 'low' ? 55 : this.quality === 'medium' ? 90 : 140;
+    const n = this.quality === 'low' ? 45 : this.quality === 'medium' ? 75 : 120;
     this.stars = Array.from({ length: n }, () => ({
       x: rng(),
       y: rng(),
@@ -82,7 +82,7 @@ export class Renderer {
       ph: rng() * TAU,
       depth: 0.2 + rng() * 0.8,
     }));
-    this.bokeh = Array.from({ length: 7 }, () => ({
+    this.bokeh = Array.from({ length: 5 }, () => ({
       x: rng(),
       y: rng(),
       r: 0.08 + rng() * 0.18,
@@ -90,6 +90,22 @@ export class Renderer {
       sp: 0.005 + rng() * 0.02,
       ph: rng() * TAU,
     }));
+    this.bokehSprite = this.makeBokehSprite();
+  }
+
+  makeBokehSprite() {
+    const size = 128;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g2 = c.getContext('2d');
+    const grd = g2.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grd.addColorStop(0, rgba(this.level.palette.ice, 0.5));
+    grd.addColorStop(0.55, rgba(this.level.palette.ice, 0.12));
+    grd.addColorStop(1, rgba(this.level.palette.ice, 0));
+    g2.fillStyle = grd;
+    g2.fillRect(0, 0, size, size);
+    return c;
   }
 
   resize() {
@@ -246,22 +262,19 @@ export class Renderer {
     }
     ctx.restore();
 
-    // Bokeh fog.
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (const b of this.bokeh) {
-      const x = mod(b.x * w + Math.sin(time * b.sp * 6 + b.ph) * 60, w);
-      const y = mod(b.y * h + Math.cos(time * b.sp * 4 + b.ph) * 40, h);
-      const rad = b.r * Math.min(w, h);
-      const bg = ctx.createRadialGradient(x, y, 0, x, y, rad);
-      bg.addColorStop(0, rgba(level.palette.ice, b.a));
-      bg.addColorStop(1, rgba(level.palette.ice, 0));
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.arc(x, y, rad, 0, TAU);
-      ctx.fill();
+    // Bokeh fog (pre-rendered sprite: cheap fill-rate, no per-frame gradients).
+    if (this.bokehSprite) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const b of this.bokeh) {
+        const x = mod(b.x * w + Math.sin(time * b.sp * 6 + b.ph) * 60, w);
+        const y = mod(b.y * h + Math.cos(time * b.sp * 4 + b.ph) * 40, h);
+        const rad = b.r * Math.min(w, h) * 2;
+        ctx.globalAlpha = b.a * 1.6;
+        ctx.drawImage(this.bokehSprite, x - rad, y - rad, rad * 2, rad * 2);
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
   }
 
@@ -312,6 +325,7 @@ export class Renderer {
     // Tiles.
     for (let i = 0; i < tiles.length; i += 1) {
       const t = tiles[i];
+      if (i < active - 10) continue;
       if (t.x < view.left || t.x > view.right || t.y < view.top || t.y > view.bottom) continue;
       const passed = i < active;
       const isActive = i === active;
@@ -561,18 +575,20 @@ export class Renderer {
 
   // --- post --------------------------------------------------------------
   drawBloom() {
-    if (this.quality === 'low' || !this.supportsFilter) return;
+    // Bloom is the premium tier only: a full-frame blur every frame is the
+    // single most expensive thing here, and tablets hit their fill rate fast.
+    if (this.quality !== 'high' || !this.supportsFilter) return;
     const { ctx, canvas, bloomCanvas, bloomCtx } = this;
     bloomCtx.setTransform(1, 0, 0, 1, 0, 0);
     bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);
-    bloomCtx.filter = this.quality === 'medium' ? 'blur(4px)' : 'blur(7px)';
+    bloomCtx.filter = 'blur(7px)';
     bloomCtx.drawImage(canvas, 0, 0, bloomCanvas.width, bloomCanvas.height);
     bloomCtx.filter = 'none';
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = this.quality === 'medium' ? 0.28 : 0.4;
+    ctx.globalAlpha = 0.38;
     ctx.drawImage(bloomCanvas, 0, 0, canvas.width, canvas.height);
     ctx.restore();
   }
