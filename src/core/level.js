@@ -119,14 +119,18 @@ export function createLevel(def) {
 }
 
 export const DEFAULT_PALETTE = {
-  bg0: '#05050d',
-  bg1: '#0d0a18',
-  fire: '#ff6a3d',
+  bg0: '#05070d',
+  bg1: '#0d1424',
+  fire: '#ff5a3c',
   fireHot: '#ffd7a8',
-  ice: '#4fe6ff',
-  iceHot: '#d8fbff',
+  ice: '#3f8cff',
+  iceHot: '#d8ecff',
   path: '#7a6ba8',
-  ink: '#f4f1ff',
+  // Flat, pale track — the ADOFAI look: light tiles on a quiet backdrop.
+  tile: '#e9ebf1',
+  tileBand: '#d6d9e2',
+  tileEdge: '#b4b9c6',
+  ink: '#f4f4f8',
 };
 
 /** Shortest path to travel from tile i to tile j (used by the camera). */

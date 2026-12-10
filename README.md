@@ -5,8 +5,12 @@ Two planets (fire and ice) travel a path of tiles. One stays anchored while the
 other sweeps around it; tap on the beat and they swap. Miss, and the run
 restarts.
 
+The look follows the original game: a pale tile track on a quiet starfield, two
+solid planets, a thin arc trailing the moving one and a dashed orbit guide.
+Nothing else glows, shakes or sparkles.
+
 This repository is the **playable base**, not a finished game: a small, clean,
-well-tested engine with a rich canvas renderer, procedural audio and a level
+well-tested engine with a flat canvas renderer, procedural audio and a level
 format that is easy to extend.
 
 **Play:** https://ardy03851-bit.github.io/ice-and-fire/
@@ -61,9 +65,9 @@ src/
     input.js          keyboard/pointer/touch unification, settings store
   game/game.js        state machine: ready → playing ⇄ paused → failed/complete
   render/
-    renderer.js       canvas scene: path, planets, trails, bloom, HUD hooks
-    camera.js         damped follow camera with look-ahead + shake
-    vfx.js            particles, rings, rays, shards, screen flash
+    renderer.js       flat canvas scene: tile track, dashed orbit, planets, trail
+    camera.js         smooth follow camera (path-following, no shake)
+    vfx.js            thin hit / miss rings and a faint fail wash
   audio/audio.js      WebAudio graph, generative band, hit/miss SFX
   levels/levels.js    three level definitions (data only)
 tests/                node:test unit tests for the pure core
@@ -125,18 +129,19 @@ The base is deliberately small, but the seams are in place:
   (holds, twirls, speed changes) and branch in `Game.attemptHit`.
 - **Charts from JSON** — `createLevel` takes a plain object, so a level can be
   fetched at runtime.
-- **Richer VFX** — `VFX` is a small struct-based particle system; add new
-  `kind`s in `draw()` and emitters for new events.
+- **More feedback** — `VFX` deliberately holds just rings and a faint wash;
+  extend `draw()` if a level ever needs more.
 - **Judgement variants** — `timing.js` is pure, so alternate windows
   (e.g. "strict" mode) drop in as data.
 
 ## Performance & devices
 
-- One canvas, no DOM per entity, additive gradients reused per frame.
-- Quality tiers (low / balanced / high) control bloom, star count and particle
-  density; the game downgrades itself if the average frame time stays above
-  ~26 ms.
-- `prefers-reduced-motion` removes camera shake and background pulses.
+- One canvas, no DOM per entity, one gradient reused per frame, no blur passes.
+- The camera tracks the path (tile to tile), never the swinging planets, so the
+  view cannot bob or judder on every hit; positions are exponentially damped.
+- Quality tiers (low / balanced / high) only change star count and the DPR cap;
+  the game downgrades itself if the average frame time stays above ~26 ms.
+- `prefers-reduced-motion` removes the count-in growth and overlay motion.
 
 ## Deployment
 

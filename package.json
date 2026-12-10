@@ -1,9 +1,9 @@
 {
   "name": "ice-and-fire",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "One-button orbit rhythm game (A Dance of Fire and Ice inspired) \u2014 minimal, expandable base.",
+  "description": "One-button orbit rhythm game (A Dance of Fire and Ice inspired) \u2014 flat, minimal, smooth.",
   "scripts": {
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",

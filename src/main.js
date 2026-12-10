@@ -23,7 +23,7 @@ const els = {
   levels: $('levels'),
   play: $('btnPlay'),
   playMeta: $('playMeta'),
-  quality: $('btnQuality'),
+  levelTag: $('levelTag'),
   pause: $('pause'),
   fail: $('fail'),
   results: $('results'),
@@ -79,12 +79,10 @@ function toast(text, ms = 1500) {
 }
 
 const QUALITY_ORDER = ['low', 'medium', 'high'];
-function applyQuality(q, { announce = false } = {}) {
+function applyQuality(q) {
   renderer.setQuality(q);
   renderer.makeStars();
-  els.quality.textContent = `FX: ${q[0].toUpperCase()}${q.slice(1)}`;
   store.set('quality', q);
-  if (announce) toast(`Visual FX: ${q}`);
 }
 
 function buildLevelCards() {
@@ -122,6 +120,7 @@ function buildLevelCards() {
 function updatePlayLabel() {
   const l = levels[selected];
   els.playMeta.textContent = `${l.name} · ${Math.round(l.bpm)} BPM`;
+  els.levelTag.textContent = l.name;
 }
 
 // --- game lifecycle ------------------------------------------------------
@@ -267,7 +266,6 @@ function monitorPerf(dt) {
     downgraded += 1;
     const next = QUALITY_ORDER[Math.max(0, QUALITY_ORDER.indexOf(renderer.quality) - 1)];
     applyQuality(next);
-    toast('Performance mode: lower FX');
   }
 }
 
@@ -326,11 +324,6 @@ $('btnNext').addEventListener('click', () => {
   startLevel(next);
 });
 $('btnMenu').addEventListener('click', goMenu);
-els.quality.addEventListener('click', () => {
-  const i = QUALITY_ORDER.indexOf(renderer.quality);
-  applyQuality(QUALITY_ORDER[(i + 1) % QUALITY_ORDER.length], { announce: true });
-  downgraded = 0;
-});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game && game.state === STATE.PLAYING) {
