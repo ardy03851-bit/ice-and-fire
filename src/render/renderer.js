@@ -60,6 +60,7 @@ export class Renderer {
   setLevel(level) {
     this.level = level;
     this.vfx.setPalette(level.palette);
+    this.bokehSprite = this.makeBokehSprite();
     this.trail.length = 0;
     const t = level.tiles[Math.min(2, level.tiles.length - 1)];
     this.camera.snap({ x: t.x, y: t.y });
@@ -90,7 +91,6 @@ export class Renderer {
       sp: 0.005 + rng() * 0.02,
       ph: rng() * TAU,
     }));
-    this.bokehSprite = this.makeBokehSprite();
   }
 
   makeBokehSprite() {
