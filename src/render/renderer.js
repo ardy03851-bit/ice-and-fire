@@ -42,6 +42,8 @@ export class Renderer {
     this.rng = mulberry32(0x9e3779b9);
     this.bloomCanvas = document.createElement('canvas');
     this.bloomCtx = this.bloomCanvas.getContext('2d');
+    // Safari < 16.4 has no ctx.filter; skip bloom rather than draw a hard overlay.
+    this.supportsFilter = typeof this.ctx.filter === 'string';
     this.bgGrad = null;
     this.vignette = null;
     this.reducedMotion =
@@ -150,6 +152,7 @@ export class Renderer {
     ctx.restore();
 
     this.vfx.drawScreen(ctx, w, h);
+    this.drawCountIn(time);
     this.drawBloom();
     this.drawVignette();
   }
@@ -527,9 +530,38 @@ export class Renderer {
     ctx.restore();
   }
 
+  /** Beat count-in during the lead-in, drawn in screen space. */
+  drawCountIn(time) {
+    const g = this.game;
+    if (!g || g.state === STATE.READY || g.state === STATE.COMPLETE) return;
+    const t = g.time;
+    const lead = g.level.leadIn;
+    if (t < 0 || t >= lead) return;
+    const b = t / g.level.beatDur;
+    const n = Math.max(1, Math.ceil(lead / g.level.beatDur - b));
+    const phase = mod(b, 1);
+    const { ctx, w, h } = this;
+    const size = 44 + 34 * (1 - phase);
+    ctx.save();
+    ctx.globalAlpha = 0.42 + 0.45 * (1 - phase);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${size}px "Avenir Next", "Segoe UI", system-ui, sans-serif`;
+    ctx.shadowColor = 'rgba(120, 220, 255, 0.65)';
+    ctx.shadowBlur = 28;
+    ctx.fillText(String(n), w / 2, h * 0.26);
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha *= 0.6;
+    ctx.font = '600 10px "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    ctx.letterSpacing = '4px';
+    ctx.fillText('GET READY', w / 2, h * 0.26 + size * 0.95);
+    ctx.restore();
+  }
+
   // --- post --------------------------------------------------------------
   drawBloom() {
-    if (this.quality === 'low') return;
+    if (this.quality === 'low' || !this.supportsFilter) return;
     const { ctx, canvas, bloomCanvas, bloomCtx } = this;
     bloomCtx.setTransform(1, 0, 0, 1, 0, 0);
     bloomCtx.clearRect(0, 0, bloomCanvas.width, bloomCanvas.height);

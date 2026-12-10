@@ -34,6 +34,7 @@ const els = {
   rPerfect: $('rPerfect'),
   resultsTitle: $('resultsTitle'),
   resultsEyebrow: $('resultsEyebrow'),
+  failInfo: $('failInfo'),
   toast: $('toast'),
   btnPause: $('btnPause'),
   btnMute: $('btnMute'),
@@ -137,6 +138,8 @@ const effects = {
   onMiss: (e) => {
     vfx.onMiss(e);
     showJudgement('miss');
+    const total = game ? game.level.tiles.length - 1 : 0;
+    els.failInfo.textContent = `Reached tile ${Math.min(e.tile.index + 1, total)} of ${total} · tap or press any key to retry`;
   },
   onRestart: () => {
     vfx.reset();

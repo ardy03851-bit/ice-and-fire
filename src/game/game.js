@@ -157,11 +157,9 @@ export class Game {
         this.restart();
         return { type: 'restart' };
       }
-      case STATE.COMPLETE: {
-        if (this.time - this.completedAt < 0.6) return { type: 'blocked' };
-        this.restart();
-        return { type: 'restart' };
-      }
+      case STATE.COMPLETE:
+        // Results are explicit: pick Retry / Next / Menu.
+        return { type: 'ignored' };
       case STATE.PLAYING:
         return this.attemptHit(source);
       default:
