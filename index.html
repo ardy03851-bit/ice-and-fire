@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#05050d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Ice & Fire — a one-button orbit rhythm game. Tap on the beat to keep the twin planets spinning." />
+    <title>Ice &amp; Fire — one-button orbit rhythm</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage" aria-label="Game canvas"></canvas>
+
+      <!-- HUD -->
+      <div class="hud" id="hud" aria-hidden="true">
+        <div class="hud-row">
+          <div class="hud-left">
+            <div class="score" id="score">0</div>
+            <div class="acc" id="acc">100.0%</div>
+          </div>
+          <div class="combo-wrap">
+            <div class="combo" id="combo"></div>
+            <div class="combo-label" id="comboLabel"></div>
+          </div>
+          <div class="hud-right">
+            <button class="icon-btn" id="btnMute" type="button" data-ui aria-label="Mute">♪</button>
+            <button class="icon-btn" id="btnPause" type="button" data-ui aria-label="Pause">❚❚</button>
+          </div>
+        </div>
+        <div class="progress"><div class="progress-fill" id="progress"></div></div>
+      </div>
+
+      <div class="judge" id="judge" aria-hidden="true"></div>
+
+      <!-- Menu -->
+      <section class="overlay menu" id="menu">
+        <div class="menu-inner">
+          <header class="title-block">
+            <p class="eyebrow">one button · two planets · zero mercy</p>
+            <h1 class="logo">
+              <span class="logo-fire">ICE</span><span class="logo-amp">&amp;</span><span class="logo-ice">FIRE</span>
+            </h1>
+            <p class="tagline">Tap on the beat. Let the orbit carry you.</p>
+          </header>
+
+          <div class="levels" id="levels"></div>
+
+          <div class="actions">
+            <button class="play-btn" id="btnPlay" type="button" data-ui>
+              <span>Play</span>
+              <small id="playMeta">Ember Waltz · 112 BPM</small>
+            </button>
+            <button class="ghost-btn" id="btnQuality" type="button" data-ui>FX: High</button>
+          </div>
+
+          <p class="how">
+            <strong>Any key</strong> / <strong>tap</strong> to hit the tile · <strong>Esc</strong> pause ·
+            <strong>M</strong> mute · press <strong>early</strong> presses are free, late ones sting
+          </p>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section class="overlay center hidden" id="pause">
+        <div class="panel">
+          <p class="eyebrow">paused</p>
+          <h2>Take a breath</h2>
+          <div class="panel-actions">
+            <button class="play-btn small" id="btnResume" type="button" data-ui>Resume</button>
+            <button class="ghost-btn" id="btnQuit" type="button" data-ui>Menu</button>
+          </div>
+          <p class="fine">Press Esc or tap anywhere to continue</p>
+        </div>
+      </section>
+
+      <!-- Fail -->
+      <section class="overlay center hidden fail" id="fail">
+        <div class="panel">
+          <p class="eyebrow fail-eyebrow">missed the beat</p>
+          <h2>Restart?</h2>
+          <p class="fine" id="failInfo">Tap or press any key to retry</p>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="overlay center hidden" id="results">
+        <div class="panel wide">
+          <p class="eyebrow" id="resultsEyebrow">route complete</p>
+          <h2 id="resultsTitle">Perfect run</h2>
+          <div class="rank" id="rank">S</div>
+          <dl class="stats">
+            <div><dt>Score</dt><dd id="rScore">0</dd></div>
+            <div><dt>Accuracy</dt><dd id="rAcc">0%</dd></div>
+            <div><dt>Max combo</dt><dd id="rCombo">0</dd></div>
+            <div><dt>Perfects</dt><dd id="rPerfect">0</dd></div>
+          </dl>
+          <div class="panel-actions">
+            <button class="play-btn small" id="btnRetry" type="button" data-ui>Retry</button>
+            <button class="ghost-btn" id="btnNext" type="button" data-ui>Next</button>
+            <button class="ghost-btn" id="btnMenu" type="button" data-ui>Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" aria-hidden="true"></div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
